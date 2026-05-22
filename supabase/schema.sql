@@ -197,6 +197,7 @@ create index idx_groups_teacher on public.groups(teacher_id);
 -- ============================================================
 
 -- Enable RLS on all tables
+alter table public.institutions enable row level security;
 alter table public.users enable row level security;
 alter table public.groups enable row level security;
 alter table public.children enable row level security;
@@ -207,6 +208,14 @@ alter table public.activity_logs enable row level security;
 alter table public.observation_categories enable row level security;
 alter table public.talent_traits enable row level security;
 alter table public.development_directions enable row level security;
+
+-- Institutions: readable by all authenticated users, manageable by admins
+create policy "Institutions: read by authenticated" on public.institutions
+  for select using (auth.role() = 'authenticated');
+create policy "Institutions: insert by authenticated" on public.institutions
+  for insert with check (auth.role() = 'authenticated');
+create policy "Institutions: update by authenticated" on public.institutions
+  for update using (auth.role() = 'authenticated');
 
 -- Users: can read/update own profile
 create policy "Users: read own" on public.users
